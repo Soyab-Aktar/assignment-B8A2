@@ -11,6 +11,15 @@ const bookTickets = async (req: Request, res: Response): Promise<void> => {
   })
 }
 
+const getUserBookings = async (req: Request, res: Response): Promise<void> => {
+  const bookings = await bookingService.getUserBookings(req.user!.id);
+  res.status(200).json({
+    success: true,
+    message: 'Bookings retrieved successfully',
+    data: bookings,
+  });
+};
+
 export const bookingController = {
-  bookTickets,
+  bookTickets, getUserBookings,
 }

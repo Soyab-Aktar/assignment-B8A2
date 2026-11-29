@@ -13,3 +13,5 @@ bookingRouter.post(
   validate({ body: createBookingSchema }),
   bookingController.bookTickets,
 );
+
+bookingRouter.get('/', authenticate, bookingController.getUserBookings);
