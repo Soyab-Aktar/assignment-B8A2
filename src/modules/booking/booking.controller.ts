@@ -12,14 +12,23 @@ const bookTickets = async (req: Request, res: Response): Promise<void> => {
 }
 
 const getUserBookings = async (req: Request, res: Response): Promise<void> => {
-  const bookings = await bookingService.getUserBookings(req.user!.id);
+  const result = await bookingService.getUserBookings(req.user!.id);
   res.status(200).json({
     success: true,
     message: 'Bookings retrieved successfully',
-    data: bookings,
+    data: result,
   });
 };
 
+const cancelBooking = async (req: Request, res: Response): Promise<void> => {
+  const result = await bookingService.cancelBooking(Number(req.params.id), req.user!.id);
+  res.status(200).json({
+    success: true,
+    message: 'Booking cancelled successfully',
+    data: result,
+  })
+}
+
 export const bookingController = {
-  bookTickets, getUserBookings,
+  bookTickets, getUserBookings, cancelBooking
 }
