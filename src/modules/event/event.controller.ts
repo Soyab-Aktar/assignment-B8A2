@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { eventService } from "./event.service";
-import { CreateEventInput } from "./event.schema";
+import { CreateEventInput, UpdateEventInput } from "./event.schema";
 
 const createEvent = async (req: Request, res: Response): Promise<void> => {
   const event = await eventService.createEvent(req.user!.id, req.body as CreateEventInput);
@@ -30,6 +30,28 @@ const getEventById = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
+export const updateEvent = async (req: Request, res: Response): Promise<void> => {
+  const event = await eventService.updateEvent(
+    Number(req.params.id),
+    req.user!.id,
+    req.body as UpdateEventInput,
+  );
+  res.status(200).json({
+    success: true,
+    message: 'Event updated successfully',
+    data: event,
+  });
+};
+
+export const deleteEvent = async (req: Request, res: Response): Promise<void> => {
+  await eventService.deleteEvent(Number(req.params.id), req.user!.id);
+  res.status(200).json({
+    success: true,
+    message: 'Event deleted successfully',
+    data: null,
+  });
+};
+
 export const eventController = {
-  createEvent, getAllEvents, getEventById,
+  createEvent, getAllEvents, getEventById, updateEvent, deleteEvent,
 }

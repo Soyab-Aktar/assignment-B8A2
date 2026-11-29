@@ -1,6 +1,6 @@
 import { pool } from "../../config/db";
 import { AppError } from "../../utils/appError";
-import { CreateEventInput } from "./event.schema";
+import { CreateEventInput, UpdateEventInput } from "./event.schema";
 
 const createEvent = async (organizerId: number, payload: CreateEventInput) => {
   const { title, description, category, date, location, total_seats, price } = payload;
@@ -60,7 +60,94 @@ const getEventById = async (eventId: number) => {
   };
 };
 
+export const updateEvent = async (
+  eventId: number,
+  organizerId: number,
+  payload: UpdateEventInput,
+) => {
+  const { total_seats, ...input } = payload;
+
+  const existingRes = await pool.query(
+    'SELECT id, organizer_id FROM events WHERE id = $1',
+    [eventId],
+  );
+
+  const existing = existingRes.rows[0];
+  if (!existing) {
+    throw new AppError(404, 'Event not found');
+  }
+  if (existing.organizer_id !== organizerId) {
+    throw new AppError(403, 'Forbidden: you can only update your own events');
+  }
+
+  const setClauses: string[] = [];
+  const values: unknown[] = [];
+
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined) {
+      values.push(key === 'date' ? new Date(value as string).toISOString() : value);
+      setClauses.push(`${key} = $${values.length}`);
+    }
+  }
+
+  if (total_seats !== undefined) {
+    const soldRes = await pool.query(
+      `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+       FROM bookings
+       WHERE event_id = $1 AND status = 'confirmed'`,
+      [eventId],
+    );
+    const availableSeats = total_seats - soldRes.rows[0].sold;
+    if (availableSeats < 0) {
+      throw new AppError(400, 'total_seats cannot be lower than tickets already sold');
+    }
+    values.push(availableSeats);
+    setClauses.push(`available_seats = $${values.length}`);
+  }
+
+  setClauses.push('updated_at = NOW()');
+  values.push(eventId);
+
+  const updated = await pool.query(
+    `UPDATE events
+     SET ${setClauses.join(', ')}
+     WHERE id = $${values.length}
+     RETURNING *`,
+    values,
+  );
+
+  return updated.rows[0];
+};
+
+export const deleteEvent = async (
+  eventId: number,
+  organizerId: number,
+): Promise<void> => {
+  const existingRes = await pool.query(
+    'SELECT id, organizer_id FROM events WHERE id = $1',
+    [eventId],
+  );
+
+  const existing = existingRes.rows[0];
+  if (!existing) {
+    throw new AppError(404, 'Event not found');
+  }
+  if (existing.organizer_id !== organizerId) {
+    throw new AppError(403, 'Forbidden: you can only delete your own events');
+  }
+
+  const confirmedRes = await pool.query(
+    `SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,
+    [eventId],
+  );
+  if (confirmedRes.rows.length > 0) {
+    throw new AppError(400, 'Cannot delete event with confirmed bookings');
+  }
+
+  await pool.query('DELETE FROM events WHERE id = $1', [eventId]);
+};
+
 
 export const eventService = {
-  createEvent, getAllEvents, getEventById,
+  createEvent, getAllEvents, getEventById, updateEvent, deleteEvent,
 }
