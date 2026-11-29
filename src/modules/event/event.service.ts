@@ -65,8 +65,6 @@ export const updateEvent = async (
   organizerId: number,
   payload: UpdateEventInput,
 ) => {
-  const { total_seats, ...input } = payload;
-
   const existingRes = await pool.query(
     'SELECT id, organizer_id FROM events WHERE id = $1',
     [eventId],
@@ -83,21 +81,21 @@ export const updateEvent = async (
   const setClauses: string[] = [];
   const values: unknown[] = [];
 
-  for (const [key, value] of Object.entries(input)) {
+  for (const [key, value] of Object.entries(payload)) {
     if (value !== undefined) {
       values.push(key === 'date' ? new Date(value as string).toISOString() : value);
       setClauses.push(`${key} = $${values.length}`);
     }
   }
 
-  if (total_seats !== undefined) {
+  if (payload.total_seats !== undefined) {
     const soldRes = await pool.query(
       `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
        FROM bookings
        WHERE event_id = $1 AND status = 'confirmed'`,
       [eventId],
     );
-    const availableSeats = total_seats - soldRes.rows[0].sold;
+    const availableSeats = payload.total_seats - soldRes.rows[0].sold;
     if (availableSeats < 0) {
       throw new AppError(400, 'total_seats cannot be lower than tickets already sold');
     }

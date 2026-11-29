@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../utils/appError.js";
+import { AppError } from "../utils/appError";
 
 export function notFoundHandler(
   _req: Request,

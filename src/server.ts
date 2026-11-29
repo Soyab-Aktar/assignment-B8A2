@@ -1,6 +1,6 @@
-import { app } from "./app.js";
-import { initDb } from "./config/db.js";
-import { env } from "./config/env.js";
+import { app } from "./app";
+import { initDb } from "./config/db";
+import { env } from "./config/env";
 
 async function startServer(): Promise<void> {
   await initDb();

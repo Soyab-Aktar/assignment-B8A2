@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env.js";
-import { AppError } from "../utils/appError.js";
-import { JwtPayloadUser, UserRole } from "../types/express.js";
+import { env } from "../config/env";
+import { AppError } from "../utils/appError";
+import { JwtPayloadUser, UserRole } from "../types/express";
 
 export function authenticate(
   req: Request,

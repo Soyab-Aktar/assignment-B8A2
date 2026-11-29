@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import { AppError } from "../utils/appError.js";
+import { AppError } from "../utils/appError";
 
 export const idParamSchema = z.object({
   id: z.string().regex(/^[1-9]\d*$/, "Invalid ID parameter"),
