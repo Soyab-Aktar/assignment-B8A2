@@ -5,8 +5,12 @@ export const pool = new Pool({
   connectionString: env.databaseUrl,
 });
 
-export async function initDb(): Promise<void> {
-  await pool.query(`
+let initPromise: Promise<void> | null = null;
+
+export function initDb(): Promise<void> {
+  if (!initPromise) {
+    initPromise = pool
+      .query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
@@ -44,5 +48,14 @@ export async function initDb(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-  `);
+  `)
+      .then(() => undefined)
+      .catch((err) => {
+        // Reset so a transient startup failure can retry on the next request.
+        initPromise = null;
+        throw err;
+      });
+  }
+
+  return initPromise;
 }
