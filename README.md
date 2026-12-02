@@ -2,8 +2,10 @@
 
 A modular, layered TypeScript & Express 5 REST API for managing community events, ticket reservations with transactional seat inventory, and role-based access control backed by PostgreSQL (`pg`).
 
-- **Live Deployment URL:** _TBD (add deployed URL before submission)_
-- **Interview Video Link:** _TBD (add video link before submission)_
+- **Live Deployment URL:** https://eventhive-five.vercel.app/
+- **Interview Video Links:**
+  - **JWT Authentication Flow:** https://drive.google.com/file/d/1Pea_3CbfyigOeq5tlclO0L6ACCZDjSJJ/view?usp=sharing
+  - **SQL Injection & Parameterized Queries:** https://drive.google.com/file/d/1P1E9ERCV65vp3tSsQShDb_DOIhCQh9l8/view?usp=drive_link
 
 ---
 
